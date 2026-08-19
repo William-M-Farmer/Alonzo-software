@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1"
+        />
+        <meta
+            name="description"
+            content="Interactive editor for constructing and type-checking expressions of Alonzo, a practice-oriented version of simple type theory."
+        />
+        <meta name="theme-color" content="#fafafa" />
+        <title>Alonzo Editor</title>
+        <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+        <link href="css/style.css" rel="stylesheet" />
+        <script src="js/mathjax.js"></script>
+        <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+        <script type="module" defer src="js/index.js"></script>
+    </head>
+    <body>
+        <noscript>
+            <p style="padding: 16px">
+                The Alonzo editor requires JavaScript. Please enable it and
+                reload the page.
+            </p>
+        </noscript>
+        <div id="editor">
+            <div id="editor-window">
+                <div id="editor-backdrop" class="hidden"></div>
+                <div id="editor-right-click-menu" class="hidden"></div>
+                <input id="import-project-input" type="file" accept=".alonzo" hidden>
+                <div id="editor-left-pane" class="hidden">
+                    <button id="show-expression-list-sidebar" type="button" aria-label="Toggle expression list"></button>
+                    <div id="editor-gutter-actions">
+                        <button id="compare-btn" type="button">Compare</button>
+                        <button id="add-expr-shortcut-btn" type="button" aria-label="Add expression or type">+</button>
+                    </div>
+                    <div id="editor-project-actions">
+                        <button id="project-menu-btn" type="button" title="Project options" aria-label="Project options"></button>
+                    </div>
+                    <div id="editor-expression-list-sidebar">
+                        <div id="editor-expression-list-sidebar-header">
+                            <p id="editor-expression-list-sidebar-title">
+                                Expressions
+                            </p>
+                        </div>
+                        <div id="editor-expression-list-rows"></div>
+                    </div>
+                </div>
+                <div
+                    id="editor-left-pane-resizer"
+                    class="editor-pane-resizer"
+                    role="separator"
+                    aria-label="Resize expression list sidebar"
+                    aria-controls="editor-left-pane"
+                    aria-orientation="vertical"
+                    tabindex="0"
+                ></div>
+                <div id="editor-middle-pane">
+                    <div id="editor-expression-output">
+                        <div id="editor-expression-output-notation" class="editor-math-output"></div>
+                        <button id="copy-compact-notation-btn" class="editor-copy-btn" type="button">Copy</button>
+                    </div>
+                    <div id="editor-unfolding-output" class="editor-math-output hidden">
+                    </div>
+                    <div id="editor-error-message-container" class="hidden">
+                        <div id="editor-error-message-header">
+                            <span>ERROR</span>
+                            <button id="editor-error-message-toggle" type="button" aria-label="Toggle error details"></button>
+                        </div>
+                        <p id="editor-error-message"></p>
+                        <div id="editor-error-details" class="hidden"></div>
+                    </div>
+                    <button id="editor-extra-info-btn" type="button" aria-label="Show notation details">!</button>
+                    <div id="editor-search-window" class="editor-picker-window hidden"> </div>
+                    <div id="editor-command-window" class="editor-picker-window hidden"> </div>
+                    <div id="editor-compare-window" class="hidden">
+                        <p><strong>Compare</strong></p>
+                        <p>Value A: </p>
+                        <div id="editor-compare-window-value-a-search"></div>
+                        <p id="editor-compare-window-value-a-name" class="editor-compare-window-record-name"></p>
+                        <div id="editor-compare-window-value-a-output" class="editor-math-output"></div>
+                        <p>Value B: </p>
+                        <div id="editor-compare-window-value-b-search"></div>
+                        <p id="editor-compare-window-value-b-name" class="editor-compare-window-record-name"></p>
+                        <div id="editor-compare-window-value-b-output" class="editor-math-output"></div>
+                        <button id="editor-compare-window-btn" class="editor-buttons">Compare</button>
+                        <p id="editor-compare-window-result" class="hidden"></p>
+                    </div>
+                    <div id="editor-extra-info-window" class="hidden">
+                        <button id="editor-extra-info-close-btn" type="button" aria-label="Close notation details">X</button>
+                        <div id="editor-extra-info-panels">
+                            <div class="extra-info-panel" id="editor-compact-notation-panel">
+                                <div class="extra-info-panel-header">
+                                    <p>Compact Notation</p>
+                                    <button id="copy-compact-notation-panel-btn" class="editor-copy-btn" type="button">Copy</button>
+                                </div>
+                                <div id="editor-compact-notation-out"></div>
+                                <div class="extra-info-latex-source" aria-label="LaTeX source">
+                                    <span>LaTeX:</span>
+                                    <code id="editor-compact-latex-source"></code>
+                                </div>
+                            </div>
+                            <div class="extra-info-panel" id="editor-formal-notation-panel">
+                                <div class="extra-info-panel-header">
+                                    <p>Formal Notation</p>
+                                    <button id="copy-formal-notation-panel-btn" class="editor-copy-btn" type="button">Copy</button>
+                                </div>
+                                <div id="editor-formal-notation-out"></div>
+                            </div>
+                            <div class="extra-info-panel" id="editor-compact-haskell-notation-panel">
+                                <div class="extra-info-panel-header">
+                                    <p>Compact Haskell Notation</p>
+                                    <button id="copy-compact-haskell-notation-panel-btn" class="editor-copy-btn" type="button">Copy</button>
+                                </div>
+                                <div id="editor-compact-haskell-notation-out"></div>
+                            </div>
+                            <div class="extra-info-panel" id="editor-formal-haskell-notation-panel">
+                                <div class="extra-info-panel-header">
+                                    <p>Formal Haskell Notation</p>
+                                    <button id="copy-formal-haskell-notation-panel-btn" class="editor-copy-btn" type="button">Copy</button>
+                                </div>
+                                <div id="editor-formal-haskell-notation-out"></div>
+                            </div>
+                            <div class="extra-info-panel" id="editor-type-value-panel">
+                                <div class="extra-info-panel-header">
+                                    <p>Type</p>
+                                    <button id="copy-type-value-btn" class="editor-copy-btn" type="button">Copy</button>
+                                </div>
+                                <div id="editor-type-value-out"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    id="editor-right-pane-resizer"
+                    class="editor-pane-resizer"
+                    role="separator"
+                    aria-label="Resize selected expression sidebar"
+                    aria-controls="editor-right-pane"
+                    aria-orientation="vertical"
+                    tabindex="0"
+                ></div>
+
+                <div id="editor-right-pane">
+                    <div id="editor-sidebar">
+                        <div id="sidebar-empty-state" class="sidebar-empty-state">
+                            <form id="add-root-expr-form" class="add-root-expr-form">
+                                <input id="root-expr-name-input" type="text" autofocus>
+                                <select id="root-record-kind-select" aria-label="Root kind">
+                                    <option value="expr">Expression</option>
+                                    <option value="type">Type</option>
+                                </select>
+                                <button id="add-root-btn" class="add-root-btn" type="submit">+ Add Root</button>
+                                <p id="add-root-expr-error" class="editor-rerror-msg"></p>
+                            </form>
+                            <button id="import-project-empty-btn" type="button">or import a project…</button>
+                        </div>
+                        <div id="sidebar-selected-state" class="sidebar-selected-state hidden">
+                            <div class="sidebar-selected-header">
+                                <p id="editor-selected-expr-title"><strong>Selected Expression</strong></p>
+                                <div class="editor-buttons">
+                                    <button id="goto-root-btn" type="button">Root</button>
+                                </div>
+                            </div>
+                            <div id="sidebar-selected-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

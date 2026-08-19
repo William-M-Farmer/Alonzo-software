@@ -1,0 +1,11 @@
+{
+  "name": "alonzo-editor",
+  "private": true,
+  "devDependencies": {
+    "typescript": "^5"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w"
+  }
+}

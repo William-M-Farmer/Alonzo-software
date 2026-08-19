@@ -1,0 +1,318 @@
+\documentclass[10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.68in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{guideblue}{HTML}{1D4ED8}
+\definecolor{guidefill}{HTML}{F5F8FF}
+
+\hypersetup{
+  pdftitle={Alonzo Type and Expression Editor User Guide},
+  pdfauthor={William M. Farmer, Hassan Ibrahim, and Harsifat Singh},
+  pdfsubject={Setup and use of the Alonzo structural editor}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\urlstyle{same}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\menu}[1]{\textbf{#1}}
+\newcommand{\callout}[1]{%
+  \noindent\fcolorbox{guideblue}{guidefill}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{#1}}}
+
+\newenvironment{tightitemize}
+  {\begin{itemize}
+    \setlength{\itemsep}{1pt}
+    \setlength{\parsep}{0pt}
+    \setlength{\parskip}{0pt}
+    \setlength{\topsep}{3pt}}
+  {\end{itemize}}
+
+\newenvironment{tightenumerate}
+  {\begin{enumerate}
+    \setlength{\itemsep}{1pt}
+    \setlength{\parsep}{0pt}
+    \setlength{\parskip}{0pt}
+    \setlength{\topsep}{3pt}}
+  {\end{enumerate}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Alonzo Type and Expression Editor}\\[2pt]
+  {\large User Guide}\\[7pt]
+  William M. Farmer, Hassan Ibrahim, and Harsifat Singh
+\end{center}
+
+\callout{\textbf{What this is.} The Editor is a local browser application for
+constructing and manipulating Alonzo compact notation. It edits
+\emph{structures}, not notation text: choose a constructor and fill its fields.
+To use it, you need GHC, Cabal, and a modern browser. Node.js is not needed
+unless you are changing the frontend source.}
+
+\section{Install and start}
+
+A \emph{terminal} is the text window in which commands are entered: Terminal
+on macOS, PowerShell on Windows, or a terminal application on Linux.
+
+\subsection*{1. Install the tested Haskell toolchain}
+
+Install GHCup from \url{https://www.haskell.org/ghcup/}, accept its default
+setup options, then close and reopen the terminal. Run each line:
+
+\begin{verbatim}
+ghcup install ghc 9.6.6
+ghcup set ghc 9.6.6
+ghcup install cabal 3.12.1.0
+ghcup set cabal 3.12.1.0
+ghc --numeric-version
+cabal --numeric-version
+\end{verbatim}
+
+The last two commands should print \code{9.6.6} and \code{3.12.1.0}.
+These are known-good versions, not claimed minimum versions.
+
+\subsection*{2. Get the repository}
+
+With Git installed from \url{https://git-scm.com/downloads/}, run:
+
+\begin{verbatim}
+git clone https://github.com/William-M-Farmer/Alonzo-software
+cd Alonzo-software/alonzo-editor
+\end{verbatim}
+
+If the repository is already present, enter only its
+\code{Alonzo-software/alonzo-editor} directory. Without Git, choose
+\menu{Code -> Download ZIP} at
+\url{https://github.com/William-M-Farmer/Alonzo-software}, extract it, and locate the
+\code{Alonzo-software/alonzo-editor} folder. In the
+terminal, type \code{cd}, add a space, drag that folder into the terminal, and
+press Enter. On systems that offer it, \menu{Open in Terminal} on that folder
+does the same job.
+
+\subsection*{3. Run the Editor}
+
+From exactly \code{alonzo-editor}, run:
+
+\begin{verbatim}
+cabal update
+cabal run alonzo
+\end{verbatim}
+
+\code{cabal update} is needed during first setup. The first run downloads and
+builds dependencies and can take several minutes. A quiet terminal that has not
+returned to a prompt means the server is running. Keep it open and visit
+\url{http://localhost:3000}. Do not open \code{editor/public/index.html}
+directly. Stop the server with \code{Ctrl+C}. Later sessions need only
+\code{cabal run alonzo} from the same directory.
+
+Internet access is needed for the initial download and for math rendering from
+\code{cdn.jsdelivr.net}.
+
+\section{Confirm everything works}
+
+Build one correctly typed variable:
+
+\begin{tightenumerate}
+  \item On the empty screen, enter \code{demo-x}, leave \menu{Expression}
+    selected, and click \menu{+ Add Root}. This is the record name, not the
+    variable identifier.
+  \item The expression starts as \code{Var}. Enter \code{x} in its labeled
+    \code{ident} field.
+  \item Under its \code{type} child, the default is \code{BaseTy}. Enter
+    \code{i} in that child's \code{ident} field.
+  \item The middle pane should render the compact variable $(x:i)$ with no red
+    \menu{ERROR}. Type checking is automatic; no error is success.
+  \item Click \menu{!}. The \menu{Type} panel should report
+    \code{BaseTy "i"}.
+  \item Close the window. From the three-dot project menu at lower left, choose
+    \menu{Export project}. The browser downloads
+    \code{alonzo-project.alonzo}.
+\end{tightenumerate}
+
+You have now created, checked, inspected, and backed up a project.
+
+\section{Understand the screen}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\noindent
+\begin{tabular}{>{\bfseries}p{0.27\linewidth} p{0.66\linewidth}}
+\toprule
+Area & \normalfont Purpose \\
+\midrule
+Left: record list & Every named expression and type. Click one to make it the
+active root. \\
+Middle: output & Compact notation, errors, and unfolding previews for the
+current selection. \\
+Right: structural editor & The constructor and fields of the current
+selection; edits happen here. \\
+\bottomrule
+\end{tabular}
+\par
+\endgroup
+
+A \emph{record} is a named expression or type and an available alias target.
+The \emph{root} is the active record. The \emph{selection} is the root or one
+of its children. Output, automatic checking, \menu{Copy}, \menu{!}, and the
+structural editor all operate on the selection. Click \menu{Root} to return to
+the entire record.
+
+Hover over rendered output to highlight a subexpression and, when its type can
+be inferred, show that type. Click the highlight, or click a child label in the
+right pane, to select that child. Use \code{Ctrl+Left}/\code{Ctrl+Right} on
+Windows or Linux. On macOS, add \code{Cmd}: \code{Cmd+Ctrl+Left} or
+\code{Cmd+Ctrl+Right}.
+
+\section{Build and edit values}
+
+Use \menu{+} in the left pane to add a record. Names are ASCII, unique across
+expressions and types, and cannot reuse predefined constant names.
+
+Each node shows its current constructor and an empty search box. Focus the box,
+type a constructor name, then click a result or use Up/Down and Enter. Choosing
+one immediately replaces that subtree with default fields. \textbf{There is no
+undo, so export before a risky replacement.}
+
+Expression constructors include \code{Var}, \code{Con}, \code{Eq},
+\code{FunApp}, \code{FunAbs}, \code{Forall}, and \code{AliasRef}, plus the
+specialized Alonzo constructors. Type constructors are \code{BaseTy},
+\code{BoolTy}, \code{FunTy}, \code{ProdTy}, \code{SetTy}, \code{TupleTy}, and
+\code{TyAliasRef}. A \code{Con} node also offers COF presets that fill its
+identifier and type together. Identifiers may use ASCII LaTeX commands such as
+\code{\textbackslash alpha}. Default \code{\textbackslash\_} placeholders can
+cause temporary errors while fields are being filled. \menu{Collapse/Expand}
+changes only the display.
+
+Right-click an item (a two-finger click on most trackpads), or long-press it on
+a touch screen:
+
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.04}
+\noindent
+\begin{tabular}{>{\bfseries}p{0.24\linewidth} p{0.69\linewidth}}
+\toprule
+Location & \normalfont Actions \\
+\midrule
+Named record & Rename or Delete. Rename updates aliases; deletion is blocked
+while the record is referenced. \\
+Structural node & Copy/Paste a cloned expression or type in the Editor's
+private clipboard. Paste overwrites the target. \\
+List child & Copy/Paste/Delete where the constructor's minimum length permits;
+use \menu{+} to add and drag children to reorder them. \\
+Rendered output & Copy/Paste/Unfold the clicked substructure. \\
+Unfold preview & Copy, unfold again, or Replace Original. \\
+\bottomrule
+\end{tabular}
+\par
+\endgroup
+
+The private structural clipboard is cleared on reload. Visible \menu{Copy}
+buttons use the system clipboard. The main button copies compact-notation
+LaTeX macro source, not an image of the rendered mathematics.
+
+\textbf{Automatic type checking.} After every edit, an error highlights the
+offending subexpression when possible; expand it for expected and actual types
+and use \menu{Go to error} when offered. There is no Type Check button.
+
+\section{Aliases, unfolding, comparison, and details}
+
+\begin{tightitemize}
+  \item \code{AliasRef} targets a named expression; \code{TyAliasRef} targets
+    a named type. Renaming the target updates references. A referenced record
+    cannot be deleted until those references are changed or removed.
+  \item \menu{Unfold} creates a preview without changing the source.
+    Right-click a preview and choose \menu{Replace Original} to apply it.
+    \menu{X} removes that step and all later steps. A normal edit clears the
+    trace.
+  \item \menu{Compare} performs normalized structural comparison.
+    Expressions must type-check and are unfolded to core compact form, then
+    compared structurally up to bound-variable renaming. Types are compared
+    after type-alias expansion. It is not beta/eta equality or theorem proving.
+  \item \menu{!} shows copyable compact and formal notation, compact and
+    formal Haskell values, and the selected expression's type. For a type
+    selection, compact panels are populated and expression-only panels explain
+    that the selection is unavailable for that view.
+\end{tightitemize}
+
+\section{Save projects safely}
+
+Autosave runs in the browser about 0.4 seconds after an edit. It belongs only
+to the same browser profile and exact address: \code{localhost:3000} and
+\code{127.0.0.1:3000}, or two different ports, have different storage.
+Private browsing, cleared site data, or another machine can lose it.
+
+Treat \menu{Export project} as the durable backup. It creates a 
+\code{.alonzo} workspace. \textbf{Import replaces the entire project; it does
+not merge, confirm, or offer undo. Export first.} An invalid file is rejected
+without replacing the project. If autosave fails, export immediately. \code{Ctrl/Cmd+S} does not
+save; it toggles the left pane.
+
+\section{Keyboard shortcuts}
+
+On macOS, use \code{Cmd} in the \code{Ctrl/Cmd} shortcuts. For selection
+history, use \code{Cmd+Ctrl+Left}/\code{Cmd+Ctrl+Right}; plain
+\code{Ctrl+Left}/\code{Ctrl+Right} switches desktop spaces.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.04}
+\noindent
+\begin{tabular}{>{\ttfamily}p{0.34\linewidth} p{0.56\linewidth}}
+\toprule
+\normalfont\bfseries Shortcut & \bfseries Action \\
+\midrule
+Ctrl/Cmd+S & Show/hide record list (not save) \\
+Ctrl/Cmd+Shift+N & New expression \\
+Ctrl/Cmd+Shift+T & New type \\
+Ctrl/Cmd+K & Search named records \\
+Ctrl/Cmd+P & Open the command palette \\
+Ctrl/Cmd+Shift+G & Select the root \\
+Ctrl+Left / Ctrl+Right & Selection history; add Cmd on macOS \\
+Escape & Close the open window or menu \\
+\bottomrule
+\end{tabular}
+\par
+\endgroup
+
+\section{Troubleshooting}
+
+\begin{tightitemize}
+  \item \textbf{A tool is not found:} close and reopen the terminal, then repeat
+    the GHC and Cabal version checks in section 1.
+  \item \textbf{Cabal's package list is missing or stale:} check the internet
+    connection and run \code{cabal update}.
+  \item \textbf{The browser cannot connect:} wait for the first build to finish
+    and keep \code{cabal run alonzo} running. Use
+    \url{http://localhost:3000}.
+  \item \textbf{The page is missing or returns 404:} restart from exactly
+    \code{Alonzo-software/alonzo-editor}.
+  \item \textbf{Port 3000 is in use:} on macOS/Linux run
+    \code{ALONZO\_PORT=3001 cabal run alonzo}; in PowerShell run
+    \code{\$env:ALONZO\_PORT="3001"; cabal run alonzo}. Then open
+    \url{http://localhost:3001}.
+  \item \textbf{Math does not render:} enable JavaScript, allow
+    \code{cdn.jsdelivr.net} through the network or content blocker, and reload.
+  \item \textbf{Formal output or comparison is too large:} work on a smaller
+    record or subexpression. Formal output is capped at 25,000 semantic nodes
+    and 1 MiB; comparison rejects a one-step expansion above 25,000 nodes.
+  \item \textbf{Work appears gone:} use the same browser and exact address, or
+    import the latest exported \code{.alonzo} file.
+\end{tightitemize}
+
+\end{document}

@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "rootDir": "src",
+    "outDir": "public/js",
+    "strict": true,
+    "lib": ["ESNext", "DOM"]
+  },
+  "include": ["src"]
+}

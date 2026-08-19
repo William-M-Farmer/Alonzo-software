@@ -1,0 +1,47 @@
+cabal-version: 3.0
+name: alonzo
+version: 0.1.0.0
+build-type: Simple
+
+executable alonzo
+  main-is: Main.hs
+  other-modules:
+      ApiCommon
+    , CompactJson
+    , CompactNotation
+    , CompactNotation.Aliasing
+    , CompactNotation.Ast
+    , CompactNotation.Builtins
+    , CompactNotation.SmartConstructors
+    , CompactNotation.TypeChecking
+    , CompactEquivalence
+    , CompactEquivalenceApi
+    , CompactToLatex
+    , CompactToLatex.Common
+    , CompactToLatex.Plain
+    , CompactToLatex.Selectable
+    , CompactToFormal
+    , CompactUnfold
+    , CompactUnfold.Children
+    , CompactUnfold.Names
+    , CompactUnfoldApi
+  hs-source-dirs: .
+  build-depends:
+      base
+    , scotty
+    , aeson
+    , wai
+    , wai-cors
+    , wai-app-static
+    , warp
+    , http-types
+    , mtl
+    , text
+    , containers
+    , bytestring
+    , transformers
+  default-language: Haskell2010
+  ghc-options: -threaded
+
+  if os(osx)
+    extra-libraries: iconv

@@ -1,0 +1,28 @@
+# Haskell build products
+dist-newstyle/
+*.hi
+*.o
+
+# Frontend dependencies and caches
+node_modules/
+editor/node_modules/
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.*
+
+# LaTeX build products
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+# Editor and operating-system metadata
+.DS_Store
+.idea/
+.vscode/
